@@ -1,0 +1,62 @@
+package com.ecommerce.productservice.entity;
+
+import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "carts")
+public class Cart extends BaseEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @OneToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    private User user;
+
+    @OneToMany(
+            mappedBy = "cart",
+            fetch = FetchType.LAZY, cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<CartItem> cartItems = new ArrayList<>();
+
+    public Cart() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public List<CartItem> getCartItems() {
+        return cartItems;
+    }
+
+    public void setCartItems(List<CartItem> cartItems) {
+        this.cartItems = cartItems;
+    }
+
+//    public void addItem(CartItem cartItem) {
+//        cartItems.add(cartItem);
+//        cartItem.setCart(this);
+//    }
+//
+//    public void removeItem(CartItem cartItem) {
+//        cartItems.remove(cartItem);
+//        cartItem.setCart(null);
+//    }
+}

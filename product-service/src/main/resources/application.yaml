@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: product-service
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/product_service_db?createDatabaseIfNotExist=true
+    username: root
+    password: root
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+#  security:
+#    user:
+#      name: user
+#      password: User@1435y
+#      roles: ADMIN, CUSTOMER, SELLER
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.springframework:
+      security: DEBUG
+      security.web.FilterChainProxy: DEBUG
+
+jwt:
+  secret: 9p8v6t3s1q4w7x2z5c8n1m4k7r9y2u6i5o3p8a1s4d7f9g2h6j1k5l8z3x7c2v
+  expiration: 3600000
+#  expiration: 30000
+
+razorpay:
+  key-id: rzp_test_TiEQvMCQknJodj
+  key-secret: 6L0umO36wyuzWBs28EkqzbMj
+  webhook-secret: shopx-webhook-secret-123
+
+
+

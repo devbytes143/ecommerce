@@ -39,15 +39,17 @@ function ProductDetails() {
 
         setAddingToCart(true)
 
-        const success = await addToCart(product, quantity)
+        await addToCart(product, quantity)
+
+        // const success = await addToCart(product, quantity)
 
         setAddingToCart(false)
 
-        if (success) {
-            alert('Product added to cart')
-        } else {
-            alert('Unable to add product to cart')
-        }
+        // if (success) {
+        //     alert('Product added to cart')
+        // } else {
+        //     alert('Unable to add product to cart')
+        // }
     }
 
     if (loading) {

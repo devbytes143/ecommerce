@@ -28,7 +28,7 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
 
 //    This is to understand constructor dto projections. so, commenting above part
     @Query("""
-        SELECT new com.ecommerce.productservice.dto.response.ProductSummaryResponseConstructorDTOProjection(p.id,p.name,p.price,p.description,p.brand,c.name) 
+        SELECT new com.ecommerce.productservice.dto.response.ProductSummaryResponseConstructorDTOProjection(p.id,p.name,p.price,p.description,p.brand,c.name, p.primaryImageUrl) 
         FROM Product p
         JOIN p.category c  
         WHERE c.name = :productCategoryName

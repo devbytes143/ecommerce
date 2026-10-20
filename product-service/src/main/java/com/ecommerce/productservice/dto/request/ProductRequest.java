@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public class ProductRequest {
     @NotBlank(message = "Product name is required")
@@ -19,6 +20,10 @@ public class ProductRequest {
 
     @NotNull(message = "Category is required")
     private Long categoryId;
+
+    private String primaryImageUrl;
+
+    private List<String> imageUrls;
 
     public ProductRequest() {
     }
@@ -61,5 +66,21 @@ public class ProductRequest {
 
     public void setCategoryId(Long categoryId) {
         this.categoryId = categoryId;
+    }
+
+    public String getPrimaryImageUrl() {
+        return primaryImageUrl;
+    }
+
+    public void setPrimaryImageUrl(String primaryImageUrl) {
+        this.primaryImageUrl = primaryImageUrl;
+    }
+
+    public List<String> getImageUrls() {
+        return imageUrls;
+    }
+
+    public void setImageUrls(List<String> imageUrls) {
+        this.imageUrls = imageUrls;
     }
 }

@@ -7,6 +7,7 @@ function ProductDetails() {
     const { id } = useParams()
     const [product, setProduct] = useState(null)
     const [quantity, setQuantity] = useState(1)
+    const [selectedImage, setSelectedImage] = useState('')
 
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -19,6 +20,9 @@ function ProductDetails() {
             try {
                 const response = await getProductById(id)
                 setProduct(response)
+                setSelectedImage(
+                    response.primaryImageUrl || ''
+                )
             } catch (error) {
                 console.error(error)
 
@@ -91,10 +95,44 @@ function ProductDetails() {
 
             <div className="product-details-container">
 
-                <div className="product-details-image">
-                    <span>
-                        PRODUCT IMAGE
-                    </span>
+                <div className="product-details-gallery">
+
+                    <div className="product-details-image">
+                        {selectedImage ? (
+                            <img
+                                src={selectedImage}
+                                alt={product.name}
+                            />
+                        ) : (
+                            <span>
+                PRODUCT IMAGE
+            </span>
+                        )}
+                    </div>
+
+                    {product.imageUrls && product.imageUrls.length > 0 && (
+                        <div className="product-image-thumbnails">
+
+                            {product.imageUrls.map((imageUrl, index) => (
+                                <button
+                                    key={index}
+                                    className={`product-image-thumbnail ${
+                                        selectedImage === imageUrl
+                                            ? 'active'
+                                            : ''
+                                    }`}
+                                    onClick={() => setSelectedImage(imageUrl)}
+                                >
+                                    <img
+                                        src={imageUrl}
+                                        alt={`${product.name} ${index + 1}`}
+                                    />
+                                </button>
+                            ))}
+
+                        </div>
+                    )}
+
                 </div>
 
                 <div className="product-details-info">

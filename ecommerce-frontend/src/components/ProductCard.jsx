@@ -33,9 +33,14 @@ function ProductCard({ product }) {
                     to={`/products/${product.id}`}
                     className="product-image-link"
                 >
-                    <span className="product-image-text">
-                        {product.brand}
-                    </span>
+                    {product.primaryImageUrl ? (
+                        <img
+                            src={product.primaryImageUrl}
+                            alt={product.name}
+                            className="product-card-image"
+                        />) : (
+                            <span className="product-image-text">{product.brand}</span>
+                    )}
                 </Link>
 
                 <button

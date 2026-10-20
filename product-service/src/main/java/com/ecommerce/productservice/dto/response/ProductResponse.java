@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 //@JsonPropertyOrder annotation used to get fields in given order
 @JsonPropertyOrder({
@@ -13,7 +14,9 @@ import java.math.BigDecimal;
         "price",
         "brand",
         "description",
-        "category"
+        "category",
+        "primaryImageUrl",
+        "imageUrls"
 })
 public class ProductResponse {
     private Long id;
@@ -27,6 +30,10 @@ public class ProductResponse {
     //@JsonBackReference
     //Keeping @JsonBackReference on category field prevents serialization of this field - results in losing parent(category) when accessing child(product) | @JsonManagedReference
     private CategoryResponse category;
+
+    private String primaryImageUrl;
+
+    private List<String> imageUrls;
 
     public ProductResponse() {
     }
@@ -77,5 +84,21 @@ public class ProductResponse {
 
     public void setCategory(CategoryResponse category) {
         this.category = category;
+    }
+
+    public String getPrimaryImageUrl() {
+        return primaryImageUrl;
+    }
+
+    public void setPrimaryImageUrl(String primaryImageUrl) {
+        this.primaryImageUrl = primaryImageUrl;
+    }
+
+    public List<String> getImageUrls() {
+        return imageUrls;
+    }
+
+    public void setImageUrls(List<String> imageUrls) {
+        this.imageUrls = imageUrls;
     }
 }

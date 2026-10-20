@@ -8,6 +8,7 @@ public record ProductSummaryResponseConstructorDTOProjection(
         BigDecimal price,
         String description,
         String brand,
-        String categoryName
+        String categoryName,
+        String primaryImageUrl
 ) {
 }

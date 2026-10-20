@@ -7,6 +7,6 @@ export default defineConfig({
     server: {
         port: 5173,
         host: true,
-        allowedHosts: ["task-miami-move-metals.trycloudflare.com"]
+        allowedHosts: ["constitution-magnitude-locks-clips.trycloudflare.com"]
     }
 })

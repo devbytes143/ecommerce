@@ -20,6 +20,8 @@ public class ProductMapper {
         product.setPrice(request.getPrice());
         product.setBrand(request.getBrand());
         product.setDescription(request.getDescription());
+        product.setPrimaryImageUrl(request.getPrimaryImageUrl());
+        product.setImageUrls(request.getImageUrls());
         return product;
     }
     public ProductResponse toResponse(Product product) {
@@ -33,6 +35,8 @@ public class ProductMapper {
         {
             response.setCategory(categoryMapper.toResponse(product.getCategory()));
         }
+        response.setPrimaryImageUrl(product.getPrimaryImageUrl());
+        response.setImageUrls(product.getImageUrls());
         return response;
     }
     public void updateEntity(Product product,ProductRequest request) {
@@ -40,6 +44,8 @@ public class ProductMapper {
         product.setPrice(request.getPrice());
         product.setBrand(request.getBrand());
         product.setDescription(request.getDescription());
+        product.setPrimaryImageUrl(request.getPrimaryImageUrl());
+        product.setImageUrls(request.getImageUrls());
     }
 
     public ProductSummaryResponse toSummaryResponse(Product product) {

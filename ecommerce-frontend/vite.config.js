@@ -7,6 +7,6 @@ export default defineConfig({
     server: {
         port: 5173,
         host: true,
-        allowedHosts: ["constitution-magnitude-locks-clips.trycloudflare.com"]
+        allowedHosts: ["planners-dogs-screenshot-patient.trycloudflare.com"]
     }
 })

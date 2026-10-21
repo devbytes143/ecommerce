@@ -15,6 +15,8 @@ const EMPTY_FORM = {
     brand: '',
     description: '',
     categoryId: '',
+    primaryImageUrl: '',
+    imageUrls: '',
 }
 
 const currencyFormatter = new Intl.NumberFormat('en-IN', {
@@ -128,6 +130,8 @@ function AdminProducts() {
             brand: product.brand ?? '',
             description: product.description ?? '',
             categoryId: String(product.category?.id ?? ''),
+            primaryImageUrl: product.primaryImageUrl ?? '',
+            imageUrls: (product.imageUrls ?? []).join('\n'),
         })
 
         setFormOpen(true)
@@ -174,12 +178,19 @@ function AdminProducts() {
             return
         }
 
+        const imageUrls = form.imageUrls
+            .split('\n')
+            .map((url) => url.trim())
+            .filter((url) => url)
+
         const productData = {
             name: form.name.trim(),
             price,
             brand: form.brand.trim(),
             description: form.description.trim(),
             categoryId,
+            primaryImageUrl: form.primaryImageUrl.trim(),
+            imageUrls,
         }
 
         setSaving(true)
@@ -404,6 +415,29 @@ function AdminProducts() {
                                         </option>
                                     ))}
                                 </select>
+                            </label>
+
+                            <label>
+                                Primary image URL
+                                <input
+                                    name="primaryImageUrl"
+                                    type="url"
+                                    value={form.primaryImageUrl}
+                                    onChange={handleInputChange}
+                                    placeholder="https://example.com/product-image.jpg"
+                                />
+                            </label>
+
+                            <label className="admin-product-description-field">
+                                Product image URLs
+                                <textarea
+                                    name="imageUrls"
+                                    value={form.imageUrls}
+                                    onChange={handleInputChange}
+                                    rows={5}
+                                    placeholder={`Enter one image URL per line`}
+                                />
+                                <span>Add one image URL per line</span>
                             </label>
 
                             <label className="admin-product-description-field">

@@ -21,6 +21,7 @@ import AdminOrders from "./pages/Admin/AdminOrders.jsx";
 import AdminCategories from "./pages/Admin/AdminCategories.jsx";
 import AdminProducts from "./pages/Admin/AdminProducts.jsx";
 import AdminOrderDetails from "./pages/Admin/AdminOrderDetails.jsx";
+import Categories from "./pages/Categories/Categories.jsx";
 
 function App() {
   return (
@@ -60,6 +61,8 @@ function App() {
               <Route path="/admin/products" element={<AdminRoute><AdminProducts /></AdminRoute>}/>
 
               <Route path="/admin/orders/:orderId" element={<AdminRoute><AdminOrderDetails /></AdminRoute>}/>
+
+              <Route path="/categories" element={<Categories />}/>
           </Routes>
 
           <Footer />

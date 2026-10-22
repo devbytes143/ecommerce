@@ -197,21 +197,12 @@ function AdminProducts() {
 
         try {
             if (editingId !== null) {
-                const updatedProduct = await updateProduct(
-                    editingId,
-                    productData
-                )
+                await updateProduct(editingId, productData)
 
-                setProducts((current) =>
-                    current.map((product) =>
-                        product.id === editingId
-                            ? { ...product, ...updatedProduct }
-                            : product
-                    )
-                )
-
-                setSuccess('Product updated successfully.')
                 closeForm()
+                setSuccess('Product updated successfully.')
+
+                await loadProducts()
             } else {
                 await createProduct(productData)
 
@@ -275,6 +266,14 @@ function AdminProducts() {
             setDeletingId(null)
         }
     }
+
+    const previewImageUrls = [
+        form.primaryImageUrl.trim(),
+        ...form.imageUrls
+            .split('\n')
+            .map((url) => url.trim())
+            .filter(Boolean),
+    ].filter((url, index, urls) => urls.indexOf(url) === index)
 
     return (
         <main className="admin-products-page">
@@ -458,6 +457,36 @@ function AdminProducts() {
                             </label>
                         </div>
 
+                        {previewImageUrls.length > 0 && (
+                            <div className="admin-product-image-preview">
+                                <h3>Image preview</h3>
+
+                                <div className="admin-product-image-preview-grid">
+                                    {previewImageUrls.map((url, index) => (
+                                        <div
+                                            className="admin-product-image-preview-item"
+                                            key={url}
+                                        >
+                                            <img
+                                                src={url}
+                                                alt={`Product preview ${index + 1}`}
+                                                loading="lazy"
+                                                onError={(event) => {
+                                                    event.currentTarget.style.display = 'none'
+                                                }}
+                                            />
+
+                                            {index === 0 && (
+                                                <span className="admin-product-primary-image-label">
+                            Primary
+                        </span>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
                         <div className="admin-product-form-actions">
                             <button
                                 type="button"
@@ -503,6 +532,7 @@ function AdminProducts() {
                         <thead>
                         <tr>
                             <th>ID</th>
+                            <th>Image</th>
                             <th>Product</th>
                             <th>Brand</th>
                             <th>Category</th>
@@ -514,7 +544,7 @@ function AdminProducts() {
                         <tbody>
                         {loading && (
                             <tr>
-                                <td colSpan="6" className="admin-table-message">
+                                <td colSpan="7" className="admin-table-message">
                                     Loading products...
                                 </td>
                             </tr>
@@ -522,7 +552,7 @@ function AdminProducts() {
 
                         {!loading && filteredProducts.length === 0 && (
                             <tr>
-                                <td colSpan="6" className="admin-table-message">
+                                <td colSpan="7" className="admin-table-message">
                                     {products.length === 0
                                         ? 'No products found.'
                                         : 'No products match your search on this page.'}
@@ -533,6 +563,20 @@ function AdminProducts() {
                         {!loading && filteredProducts.map((product) => (
                             <tr key={product.id}>
                                 <td>#{product.id}</td>
+
+                                <td>
+                                    <div className="admin-product-thumbnail">
+                                        {product.primaryImageUrl ? (
+                                            <img
+                                                src={product.primaryImageUrl}
+                                                alt={product.name}
+                                                loading="lazy"
+                                            />
+                                        ) : (
+                                            <span>No image</span>
+                                        )}
+                                    </div>
+                                </td>
 
                                 <td className="admin-product-name">
                                     {product.name}

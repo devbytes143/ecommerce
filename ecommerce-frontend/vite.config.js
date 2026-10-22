@@ -7,6 +7,6 @@ export default defineConfig({
     server: {
         port: 5173,
         host: true,
-        allowedHosts: ["planners-dogs-screenshot-patient.trycloudflare.com"]
+        allowedHosts: ["walt-sas-disciplinary-observed.trycloudflare.com"]
     }
 })

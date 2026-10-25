@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getCategories } from '../../services/categoryService'
+import CategoryCard from "../../components/CategoryCard.jsx";
 
 function Categories() {
     const [categories, setCategories] = useState([])
@@ -53,25 +54,38 @@ function Categories() {
                 </p>
             )}
 
+            {/*{!loading && !error && categories.length > 0 && (*/}
+            {/*    <section className="categories-page-grid"*/}
+            {/*             aria-label="All product categories">*/}
+            {/*        {categories.map((category) => (*/}
+            {/*            <Link*/}
+            {/*                to={`/products?category=${encodeURIComponent(category.name)}`}*/}
+            {/*                className="categories-page-card"*/}
+            {/*                key={category.id}*/}
+            {/*            >*/}
+            {/*                <div className="categories-page-card-content">*/}
+            {/*                    <h2>{category.name}</h2>*/}
+            {/*                    <p>*/}
+            {/*                        Discover products in {category.name}.*/}
+            {/*                    </p>*/}
+            {/*                    <span className="categories-page-card-link">*/}
+            {/*                        Explore category <span aria-hidden="true">→</span>*/}
+            {/*                    </span>*/}
+            {/*                </div>*/}
+            {/*            </Link>*/}
+            {/*        ))}*/}
+            {/*    </section>*/}
+            {/*)}*/}
             {!loading && !error && categories.length > 0 && (
-                <section className="categories-page-grid"
-                         aria-label="All product categories">
+                <section
+                    className="categories-page-grid"
+                    aria-label="All product categories"
+                >
                     {categories.map((category) => (
-                        <Link
-                            to={`/products?category=${encodeURIComponent(category.name)}`}
-                            className="categories-page-card"
+                        <CategoryCard
                             key={category.id}
-                        >
-                            <div className="categories-page-card-content">
-                                <h2>{category.name}</h2>
-                                <p>
-                                    Discover products in {category.name}.
-                                </p>
-                                <span className="categories-page-card-link">
-                                    Explore category <span aria-hidden="true">→</span>
-                                </span>
-                            </div>
-                        </Link>
+                            category={category}
+                        />
                     ))}
                 </section>
             )}

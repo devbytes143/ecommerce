@@ -13,6 +13,12 @@ public class Category extends BaseEntity{
     @Column(nullable = false,length = 100)
     private String name;
 
+    @Column(length = 500)
+    private String description;
+
+    @Column(name = "image_url", length = 1000)
+    private String imageUrl;
+
     @OneToMany(mappedBy = "category", fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE,CascadeType.REMOVE},orphanRemoval = true)
     private List<Product> products;
 
@@ -38,6 +44,22 @@ public class Category extends BaseEntity{
 
     public void setProducts(List<Product> products) {
         this.products = products;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public void addProduct(Product product) {

@@ -1,9 +1,9 @@
+import { Link } from "react-router-dom";
+
 function Hero() {
     return (
         <section className="hero">
-
             <div className="hero-content">
-
                 <p className="hero-eyebrow">
                     DISCOVER SOMETHING NEW
                 </p>
@@ -16,29 +16,21 @@ function Hero() {
 
                 <p className="hero-description">
                     Discover carefully selected products designed
-                    to make your everyday life better.
+                    to <br/>make your everyday life better.
                 </p>
 
                 <div className="hero-actions">
-                    <button className="primary-button">
+                    <Link to="/products" className="primary-button">
                         Shop Products
-                    </button>
+                    </Link>
 
-                    <button className="secondary-button">
+                    <Link to="/categories" className="secondary-button">
                         Explore Categories
-                    </button>
-                </div>
-
-            </div>
-
-            <div className="hero-image-container">
-                <div className="hero-image-placeholder">
-                    SHOPX
+                    </Link>
                 </div>
             </div>
-
         </section>
-    )
+    );
 }
 
-export default Hero
+export default Hero;

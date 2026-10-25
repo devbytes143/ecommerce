@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import {
     getCategories,
@@ -6,19 +7,60 @@ import {
     deleteCategory,
 } from '../../services/categoryService'
 
+const PAGE_SIZE = 10
+
+const EMPTY_FORM = {
+    name: '',
+    description: '',
+    imageUrl: '',
+}
+
+function CategoryImagePreview({ imageUrl, name }) {
+    const [imageFailed, setImageFailed] = useState(false)
+
+    useEffect(() => {
+        setImageFailed(false)
+    }, [imageUrl])
+
+    return (
+        <div className="admin-product-image-preview">
+            <h3>Image preview</h3>
+
+            <div className="admin-product-image-preview-grid">
+                <div className="admin-product-image-preview-item">
+                    {imageUrl.trim() && !imageFailed ? (
+                        <img
+                            src={imageUrl.trim()}
+                            alt={`${name || 'Category'} preview`}
+                            onError={() => setImageFailed(true)}
+                        />
+                    ) : (
+                        <div className="admin-category-image-placeholder">
+                            <span>
+                                {imageFailed ? 'Image unavailable' : 'Image preview'}
+                            </span>
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
+    )
+}
+
 function AdminCategories() {
     const [categories, setCategories] = useState([])
-    const [name, setName] = useState('')
-    const [editingId, setEditingId] = useState(null)
-    const [editingName, setEditingName] = useState('')
-
     const [page, setPage] = useState(0)
     const [totalPages, setTotalPages] = useState(0)
     const [totalElements, setTotalElements] = useState(0)
 
+    const [form, setForm] = useState(EMPTY_FORM)
+    const [editingId, setEditingId] = useState(null)
+    const [formOpen, setFormOpen] = useState(false)
+
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
     const [deletingId, setDeletingId] = useState(null)
+
     const [error, setError] = useState('')
     const [success, setSuccess] = useState('')
 
@@ -27,7 +69,7 @@ function AdminCategories() {
         setError('')
 
         try {
-            const response = await getCategories(page, 10)
+            const response = await getCategories(page, PAGE_SIZE)
 
             setCategories(response.data ?? [])
             setTotalPages(response.totalPages ?? 0)
@@ -35,6 +77,7 @@ function AdminCategories() {
         } catch (err) {
             console.error('Failed to load categories:', err)
             setError(
+                err.response?.data?.message ||
                 'Unable to load categories. Check your access and connection.'
             )
         } finally {
@@ -46,86 +89,86 @@ function AdminCategories() {
         loadCategories()
     }, [page])
 
-    async function handleCreate(event) {
-        event.preventDefault()
+    function handleInputChange(event) {
+        const { name, value } = event.target
 
-        const trimmedName = name.trim()
-
-        if (!trimmedName) {
-            setError('Category name is required.')
-            return
-        }
-
-        setSaving(true)
-        setError('')
-        setSuccess('')
-
-        try {
-            await createCategory({ name: trimmedName })
-            setName('')
-            setPage(0)
-            setSuccess('Category created successfully.')
-
-            // Refresh the list even when the current page was already zero.
-            const response = await getCategories(0, 10)
-            setCategories(response.data ?? [])
-            setTotalPages(response.totalPages ?? 0)
-            setTotalElements(response.totalElements ?? 0)
-        } catch (err) {
-            console.error('Failed to create category:', err)
-            setError(
-                err.response?.data?.message ||
-                'Unable to create category. Check the name and try again.'
-            )
-        } finally {
-            setSaving(false)
-        }
+        setForm((current) => ({
+            ...current,
+            [name]: value,
+        }))
     }
 
-    function startEditing(category) {
-        setEditingId(category.id)
-        setEditingName(category.name ?? '')
-        setError('')
-        setSuccess('')
-    }
-
-    function cancelEditing() {
+    function openCreateForm() {
         setEditingId(null)
-        setEditingName('')
+        setForm({ ...EMPTY_FORM })
+        setFormOpen(true)
+        setError('')
+        setSuccess('')
     }
 
-    async function handleUpdate(categoryId) {
-        const trimmedName = editingName.trim()
+    function openEditForm(category) {
+        setEditingId(category.id)
 
-        if (!trimmedName) {
+        setForm({
+            name: category.name ?? '',
+            description: category.description ?? '',
+            imageUrl: category.imageUrl ?? '',
+        })
+
+        setFormOpen(true)
+        setError('')
+        setSuccess('')
+    }
+
+    function closeForm() {
+        setFormOpen(false)
+        setEditingId(null)
+        setForm({ ...EMPTY_FORM })
+    }
+
+    async function handleSubmit(event) {
+        event.preventDefault()
+        setError('')
+        setSuccess('')
+
+        if (!form.name.trim()) {
             setError('Category name is required.')
             return
         }
 
+        const categoryData = {
+            name: form.name.trim(),
+            description: form.description.trim(),
+            imageUrl: form.imageUrl.trim(),
+        }
+
         setSaving(true)
-        setError('')
-        setSuccess('')
 
         try {
-            const updated = await updateCategory(categoryId, {
-                name: trimmedName,
-            })
+            if (editingId !== null) {
+                await updateCategory(editingId, categoryData)
 
-            setCategories((current) =>
-                current.map((category) =>
-                    category.id === categoryId
-                        ? { ...category, ...updated }
-                        : category
-                )
-            )
+                closeForm()
+                setSuccess('Category updated successfully.')
+                await loadCategories()
+            } else {
+                await createCategory(categoryData)
 
-            cancelEditing()
-            setSuccess('Category updated successfully.')
+                closeForm()
+                setSuccess('Category created successfully.')
+
+                // Refresh the first page after creating a category.
+                if (page !== 0) {
+                    setPage(0)
+                } else {
+                    await loadCategories()
+                }
+            }
         } catch (err) {
-            console.error('Failed to update category:', err)
+            console.error('Failed to save category:', err)
             setError(
                 err.response?.data?.message ||
-                'Unable to update category.'
+                'Unable to save category. Check the entered values and try again.'
             )
         } finally {
             setSaving(false)
@@ -146,21 +189,20 @@ function AdminCategories() {
         try {
             await deleteCategory(category.id)
 
-            let nextPage = page
+            const nextPage =
+                categories.length === 1 && page > 0 ? page - 1 : page
 
-            // If the last row on a page is removed, move to the previous page.
-            if (categories.length === 1 && page > 0) {
-                nextPage = page - 1
-                setPage(nextPage)
+            if (editingId === category.id) {
+                closeForm()
             }
 
-            const response = await getCategories(nextPage, 10)
-
-            setCategories(response.data ?? [])
-            setTotalPages(response.totalPages ?? 0)
-            setTotalElements(response.totalElements ?? 0)
-
             setSuccess('Category deleted successfully.')
+
+            if (nextPage !== page) {
+                setPage(nextPage)
+            } else {
+                await loadCategories()
+            }
         } catch (err) {
             console.error('Failed to delete category:', err)
             setError(
@@ -173,66 +215,171 @@ function AdminCategories() {
     }
 
     return (
-        <main className="admin-categories-page">
-            <header className="admin-categories-heading">
+        <main className="admin-products-page admin-categories-page">
+            <header className="admin-products-heading admin-categories-heading">
                 <span className="admin-eyebrow">
                     SHOPX ADMINISTRATION
                 </span>
+
                 <h1>Category management</h1>
+
                 <p>Create and organize your store's categories.</p>
             </header>
 
             {error && (
-                <div className="admin-order-alert admin-order-alert-error" role="alert">
+                <div
+                    className="admin-order-alert admin-order-alert-error"
+                    role="alert"
+                >
                     {error}
                 </div>
             )}
 
             {success && (
-                <div className="admin-order-alert admin-order-alert-success" role="status">
+                <div
+                    className="admin-order-alert admin-order-alert-success"
+                    role="status"
+                >
                     {success}
                 </div>
             )}
 
-            <section className="admin-category-create">
-                <h2>Create a category</h2>
-
-                <form onSubmit={handleCreate}>
-                    <label htmlFor="new-category-name">
-                        Category name
-                    </label>
-
-                    <div className="admin-category-create-row">
-                        <input
-                            id="new-category-name"
-                            value={name}
-                            onChange={(event) => setName(event.target.value)}
-                            placeholder="e.g. Home & Living"
-                            maxLength={100}
-                            required
-                        />
-
-                        <button type="submit" disabled={saving}>
-                            {saving ? 'Saving...' : 'Create category'}
-                        </button>
-                    </div>
-                </form>
-            </section>
-
-            <section className="admin-category-list">
-                <div className="admin-category-list-heading">
+            <section className="admin-product-panel">
+                <div className="admin-product-toolbar">
                     <div>
                         <h2>All categories</h2>
                         <p>{totalElements} categories in your store</p>
                     </div>
+
+                    <button
+                        type="button"
+                        className="admin-product-primary-button"
+                        onClick={openCreateForm}
+                        disabled={saving}
+                    >
+                        + Add category
+                    </button>
                 </div>
 
-                <div className="admin-category-table-wrapper">
-                    <table className="admin-category-table">
+                {formOpen && (
+                    <form
+                        className="admin-product-form"
+                        onSubmit={handleSubmit}
+                    >
+                        <div className="admin-product-form-heading">
+                            <div>
+                                <h2>
+                                    {editingId !== null
+                                        ? `Edit category #${editingId}`
+                                        : 'Create a category'}
+                                </h2>
+
+                                <p>
+                                    Complete the category details before saving.
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="admin-product-close-button"
+                                onClick={closeForm}
+                                disabled={saving}
+                            >
+                                Close
+                            </button>
+                        </div>
+
+                        <div className="admin-product-form-grid">
+                            <label>
+                                Category name
+                                <input
+                                    name="name"
+                                    value={form.name}
+                                    onChange={handleInputChange}
+                                    maxLength={100}
+                                    required
+                                    placeholder="e.g. Home & Living"
+                                />
+                            </label>
+
+                            <label className="admin-product-description-field">
+                                Description
+                                <textarea
+                                    name="description"
+                                    value={form.description}
+                                    onChange={handleInputChange}
+                                    maxLength={500}
+                                    rows={4}
+                                    placeholder="Describe the category..."
+                                />
+
+                                <span>
+                                    {form.description.length}/500 characters
+                                </span>
+                            </label>
+
+                            <label className="admin-product-description-field">
+                                Image URL
+                                <input
+                                    name="imageUrl"
+                                    type="url"
+                                    value={form.imageUrl}
+                                    onChange={handleInputChange}
+                                    maxLength={1000}
+                                    placeholder="https://example.com/category-image.jpg"
+                                />
+
+                                <span>
+                                    Paste a publicly accessible image URL.
+                                </span>
+                            </label>
+                        </div>
+
+                        <CategoryImagePreview
+                            imageUrl={form.imageUrl}
+                            name={form.name}
+                        />
+
+                        <div className="admin-product-form-actions">
+                            <button
+                                type="button"
+                                className="admin-product-secondary-button"
+                                onClick={closeForm}
+                                disabled={saving}
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="submit"
+                                className="admin-product-primary-button"
+                                disabled={saving}
+                            >
+                                {saving
+                                    ? 'Saving...'
+                                    : editingId !== null
+                                        ? 'Save changes'
+                                        : 'Create category'}
+                            </button>
+                        </div>
+                    </form>
+                )}
+
+                <div className="admin-product-toolbar admin-product-list-toolbar">
+                    <div>
+                        <h2>Category inventory</h2>
+                        <p>Manage the categories in your store.</p>
+                    </div>
+                </div>
+
+                <div className="admin-table-container admin-category-table-wrapper">
+                    <table className="admin-orders-table admin-products-table admin-category-table">
                         <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Category name</th>
+                            <th>Image</th>
+                            <th>Category</th>
+                            <th>Description</th>
                             <th>Actions</th>
                         </tr>
                         </thead>
@@ -240,7 +387,7 @@ function AdminCategories() {
                         <tbody>
                         {loading && (
                             <tr>
-                                <td colSpan="3" className="admin-table-message">
+                                <td colSpan="5" className="admin-table-message">
                                     Loading categories...
                                 </td>
                             </tr>
@@ -248,7 +395,7 @@ function AdminCategories() {
 
                         {!loading && categories.length === 0 && (
                             <tr>
-                                <td colSpan="3" className="admin-table-message">
+                                <td colSpan="5" className="admin-table-message">
                                     No categories found.
                                 </td>
                             </tr>
@@ -259,67 +406,53 @@ function AdminCategories() {
                                 <td>#{category.id}</td>
 
                                 <td>
-                                    {editingId === category.id ? (
-                                        <input
-                                            className="admin-category-edit-input"
-                                            value={editingName}
-                                            onChange={(event) =>
-                                                setEditingName(event.target.value)
-                                            }
-                                            maxLength={100}
-                                            aria-label="Edit category name"
-                                        />
-                                    ) : (
-                                        <span className="admin-category-name">
-                                                {category.name}
-                                            </span>
-                                    )}
+                                    <div className="admin-product-thumbnail">
+                                        {category.imageUrl ? (
+                                            <img
+                                                src={category.imageUrl}
+                                                alt={category.name}
+                                                loading="lazy"
+                                            />
+                                        ) : (
+                                            <span>No image</span>
+                                        )}
+                                    </div>
+                                </td>
+
+                                <td className="admin-product-name">
+                                    {category.name}
                                 </td>
 
                                 <td>
-                                    <div className="admin-category-actions">
-                                        {editingId === category.id ? (
-                                            <>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleUpdate(category.id)}
-                                                    disabled={saving}
-                                                >
-                                                    {saving ? 'Saving...' : 'Save'}
-                                                </button>
+                                    {category.description || '—'}
+                                </td>
 
-                                                <button
-                                                    type="button"
-                                                    className="admin-category-secondary"
-                                                    onClick={cancelEditing}
-                                                    disabled={saving}
-                                                >
-                                                    Cancel
-                                                </button>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <button
-                                                    type="button"
-                                                    className="admin-category-secondary"
-                                                    onClick={() => startEditing(category)}
-                                                    disabled={deletingId !== null}
-                                                >
-                                                    Edit
-                                                </button>
+                                <td>
+                                    <div className="admin-product-row-actions">
+                                        <button
+                                            type="button"
+                                            className="admin-product-edit-button"
+                                            onClick={() => openEditForm(category)}
+                                            disabled={
+                                                saving || deletingId !== null
+                                            }
+                                        >
+                                            Edit
+                                        </button>
 
-                                                <button
-                                                    type="button"
-                                                    className="admin-category-delete"
-                                                    onClick={() => handleDelete(category)}
-                                                    disabled={deletingId === category.id}
-                                                >
-                                                    {deletingId === category.id
-                                                        ? 'Deleting...'
-                                                        : 'Delete'}
-                                                </button>
-                                            </>
-                                        )}
+                                        <button
+                                            type="button"
+                                            className="admin-product-delete"
+                                            onClick={() => handleDelete(category)}
+                                            disabled={
+                                                deletingId === category.id ||
+                                                saving
+                                            }
+                                        >
+                                            {deletingId === category.id
+                                                ? 'Deleting...'
+                                                : 'Delete'}
+                                        </button>
                                     </div>
                                 </td>
                             </tr>

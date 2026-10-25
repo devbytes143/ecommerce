@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import {
     getCategories,
@@ -49,6 +48,8 @@ function CategoryImagePreview({ imageUrl, name }) {
 
 function AdminCategories() {
     const [categories, setCategories] = useState([])
+
+    const [search, setSearch] = useState('')
     const [page, setPage] = useState(0)
     const [totalPages, setTotalPages] = useState(0)
     const [totalElements, setTotalElements] = useState(0)
@@ -88,6 +89,18 @@ function AdminCategories() {
     useEffect(() => {
         loadCategories()
     }, [page])
+
+    const normalizedSearch = search.trim().toLowerCase()
+
+    const filteredCategories = categories.filter((category) => {
+        return [
+            category.name,
+            category.description,
+            String(category.id),
+        ].some((value) =>
+            String(value ?? '').toLowerCase().includes(normalizedSearch)
+        )
+    })
 
     function handleInputChange(event) {
         const { name, value } = event.target
@@ -365,12 +378,22 @@ function AdminCategories() {
                     </form>
                 )}
 
+
                 <div className="admin-product-toolbar admin-product-list-toolbar">
                     <div>
                         <h2>Category inventory</h2>
-                        <p>Manage the categories in your store.</p>
+                        <p>Search categories on the current page.</p>
                     </div>
+
+                    <input
+                        type="search"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Search name, description..."
+                        aria-label="Search categories on the current page"
+                    />
                 </div>
+
 
                 <div className="admin-table-container admin-category-table-wrapper">
                     <table className="admin-orders-table admin-products-table admin-category-table">
@@ -393,15 +416,17 @@ function AdminCategories() {
                             </tr>
                         )}
 
-                        {!loading && categories.length === 0 && (
+                        {!loading && filteredCategories.length === 0 && (
                             <tr>
                                 <td colSpan="5" className="admin-table-message">
-                                    No categories found.
+                                    {categories.length === 0
+                                        ? 'No categories found.'
+                                        : 'No categories match your search on this page.'}
                                 </td>
                             </tr>
                         )}
 
-                        {!loading && categories.map((category) => (
+                        {!loading && filteredCategories.map((category) => (
                             <tr key={category.id}>
                                 <td>#{category.id}</td>
 

@@ -41,7 +41,7 @@ function CategorySection() {
                     </p>
                 </div>
                 <div>
-                    {categories.length > 0 && (
+                    {categories.length > 8 && (
                         <div className="category-section-footer">
                             <Link
                                 to="/categories"

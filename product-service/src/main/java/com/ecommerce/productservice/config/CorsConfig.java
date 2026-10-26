@@ -18,7 +18,7 @@ public class CorsConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of("https://judge-production-slots-kirk.trycloudflare.com/","http://localhost:5173")
+                List.of("https://personals-wisconsin-ought-pittsburgh.trycloudflare.com/","http://localhost:5173")
         );
 
         configuration.setAllowedMethods(

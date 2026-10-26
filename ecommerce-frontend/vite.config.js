@@ -7,6 +7,6 @@ export default defineConfig({
     server: {
         port: 5173,
         host: true,
-        allowedHosts: ["judge-production-slots-kirk.trycloudflare.com"]
+        allowedHosts: ["personals-wisconsin-ought-pittsburgh.trycloudflare.com"]
     }
 })

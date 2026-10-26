@@ -1,66 +1,76 @@
-import ProductCard from './ProductCard'
+import { useEffect, useState } from 'react'
+import { getProducts } from '../services/productService'
+import { Link } from 'react-router-dom'
+import ProductCard from "./ProductCard.jsx";
 
 function FeaturedProducts() {
-    const products = [
-        {
-            id: 1,
-            name: 'iPhone 16',
-            brand: 'Apple',
-            description: 'Powerful performance designed for everyday life.',
-            price: 89999,
-        },
-        {
-            id: 2,
-            name: 'Galaxy S25',
-            brand: 'Samsung',
-            description: 'Premium smartphone with intelligent features.',
-            price: 74999,
-        },
-        {
-            id: 3,
-            name: 'Air Max',
-            brand: 'Nike',
-            description: 'Comfortable sneakers made for everyday movement.',
-            price: 12999,
-        },
-        {
-            id: 4,
-            name: 'WH-1000XM5',
-            brand: 'Sony',
-            description: 'Immersive wireless headphones with premium sound.',
-            price: 29990,
-        },
-    ]
+    const [products, setProducts] = useState([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
+
+    useEffect(() => {
+        const loadProducts = async () => {
+            try {
+                const response = await getProducts(0,8)
+                setProducts(response.data)
+            } catch (error) {
+                console.error(error)
+                setError('Unable to load products.')
+            } finally {
+                setLoading(false)
+            }
+        }
+        loadProducts()
+    }, [])
 
     return (
         <section className="featured-products">
 
             <div className="section-heading">
+                <div>
+                    <p className="section-eyebrow">
+                        TRENDING NOW
+                    </p>
 
-                <p className="section-eyebrow">
-                    TRENDING NOW
-                </p>
+                    <h2>
+                        Featured Products
+                    </h2>
 
-                <h2>
-                    Featured Products
-                </h2>
-
-                <p>
-                    Discover some of our most popular products.
-                </p>
-
+                    <p>
+                        Discover some of our most popular products.
+                    </p>
+                </div>
+                <div>
+                    {products.length > 2 && (
+                        <div className="category-section-footer">
+                            <Link
+                                to="/products"
+                                className="all-categories-link"
+                            >
+                                Explore all products
+                                <span aria-hidden="true">→</span>
+                            </Link>
+                        </div>
+                    )}
+                </div>
             </div>
 
-            <div className="product-grid">
+            {loading && ( <p>Loading products...</p> )}
+            {error && ( <p>{error}</p> )}
+            {!loading && !error && products.length === 0 && ( <p>No products available.</p> )}
 
-                {products.map((product) => (
-                    <ProductCard
-                        key={product.id}
-                        product={product}
-                    />
-                ))}
-
-            </div>
+            {!loading && !error && products.length > 0 && (
+                <>
+                    <div className="product-grid">
+                        {products.slice(0, 8).map((product) => (
+                            <ProductCard
+                                key={product.id}
+                                product={product}
+                            />
+                        ))}
+                    </div>
+                </>
+            )}
 
         </section>
     )

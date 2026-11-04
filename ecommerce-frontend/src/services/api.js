@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const api = axios.create({ baseURL: 'https://cloth-separate-clearly-encourage.trycloudflare.com',})
+const api = axios.create({ baseURL: 'https://vault-activity-keys-weed.trycloudflare.com',})
 
 api.interceptors.request.use((config) => {
       const token = localStorage.getItem('shopx-token')
